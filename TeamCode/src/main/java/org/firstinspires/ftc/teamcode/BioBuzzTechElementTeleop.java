@@ -75,8 +75,8 @@ public class BioBuzzTechElementTeleop extends OpMode {
      */
     public final int POLLEN_LAUNCHER_TARGET_VELOCITY = 1250;
     public final int POLLEN_LAUNCHER_MIN_VELOCITY = 1200;
-    public final int NECTAR_LAUNCHER_TARGET_VELOCITY = 1250;
-    public final int NECTAR_LAUNCHER_MIN_VELOCITY = 1200;
+    public final int NECTAR_LAUNCHER_TARGET_VELOCITY = 1350;
+    public final int NECTAR_LAUNCHER_MIN_VELOCITY = 1300;
 
     /*
      * These four variables store the power we need to apply to the motors. In other cases, we may
@@ -157,8 +157,9 @@ public class BioBuzzTechElementTeleop extends OpMode {
          * Tell the driver that initialization is complete.
          */
         telemetry.addData("Status", "Initialized");
-        telemetry.addLine("The left joystick sets the robot direction");
-        telemetry.addLine("Moving the right joystick left and right turns the robot");
+        telemetry.addLine("1) Axial:    Driving forward and backward                Left-joystick Forward/Backward");
+        telemetry.addLine("2) Lateral:  Strafing right and left                     Left-joystick Right and Left");
+        telemetry.addLine("3) Yaw:      Rotating Clockwise and counter clockwise    Right-joystick Right and Left");
         telemetry.addLine("Hold left bumper to engage Nectar Launcher, will start feeder motor once ready");
         telemetry.addLine("Hold right bumper to engage Pollen Launcher, will start feeder motor once ready");
     }
@@ -245,6 +246,7 @@ public class BioBuzzTechElementTeleop extends OpMode {
     }
 
     void mecanumDrive(double axial, double lateral, double yaw) {
+        double max;
         // This calculates the power needed for each wheel based on the amount of axial,
         // strafe lateral, and yaw
         double frontLeftPower = axial + lateral + yaw;
@@ -252,32 +254,44 @@ public class BioBuzzTechElementTeleop extends OpMode {
         double backRightPower = axial + lateral - yaw;
         double backLeftPower = axial - lateral + yaw;
 
-        double maxPower = 1.0;
-        double maxSpeed = 1.0;  // make this slower for outreaches
+        // Normalize the values so no wheel power exceeds 100%
+        // This ensures that the robot maintains the desired motion.
+        max = Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower));
+        max = Math.max(max, Math.abs(backLeftPower));
+        max = Math.max(max, Math.abs(backRightPower));
 
-        // This is needed to make sure we don't pass > 1.0 to any wheel
-        // It allows us to keep all the motors in proportion to what they should
-        // be and not get clipped
-        maxPower = Math.max(maxPower, Math.abs(frontLeftPower));
-        maxPower = Math.max(maxPower, Math.abs(frontRightPower));
-        maxPower = Math.max(maxPower, Math.abs(backRightPower));
-        maxPower = Math.max(maxPower, Math.abs(backLeftPower));
+        if (max > 1.0) {
+            frontLeftPower  /= max;
+            frontRightPower /= max;
+            backLeftPower   /= max;
+            backRightPower  /= max;
+        }
 
-        // We multiply by maxSpeed so that it can be set lower for outreaches
+        // This is debug code:
+        //
+        // Uncomment the following code to test your motor directions.
+        // Each button should make the corresponding motor run FORWARD.
+        //   1) First get all the motors to take to correct positions on the robot
+        //      by adjusting your Robot Configuration if necessary.
+        //   2) Then make sure they run in the correct direction by modifying
+        //      the setDirection() calls above.
+        // Once the correct motors move in the correct direction re-comment this code.
+
+            /*
+            frontLeftPower  = gamepad1.x ? 1.0 : 0.0;  // X gamepad
+            backLeftPower   = gamepad1.a ? 1.0 : 0.0;  // A gamepad
+            frontRightPower = gamepad1.y ? 1.0 : 0.0;  // Y gamepad
+            backRightPower  = gamepad1.b ? 1.0 : 0.0;  // B gamepad
+            */
+        // We multiply by speedLimit so that it can be set lower for outreaches
         // When a young child is driving the robot, we may not want to allow full
         // speed.
-        frontLeftDrive.setPower(maxSpeed * (frontLeftPower / maxPower));
-        frontRightDrive.setPower(maxSpeed * (frontRightPower / maxPower));
-        backLeftDrive.setPower(maxSpeed * (backLeftPower / maxPower));
-        backRightDrive.setPower(maxSpeed * (backRightPower / maxPower));
-
-        /*
-         * Send calculated power to motors
-         */
-        backLeftDrive.setPower(backLeftPower);
-        backRightDrive.setPower(backRightPower);
-        frontLeftDrive.setPower(frontLeftPower);
-        frontRightDrive.setPower(frontRightPower);
+        double speedLimit = 1.0;
+        // Send calculated power to wheels
+        frontLeftDrive.setPower(speedLimit * frontLeftPower);
+        frontRightDrive.setPower(speedLimit * frontRightPower);
+        backLeftDrive.setPower(speedLimit * backLeftPower);
+        backRightDrive.setPower(speedLimit * backRightPower);
     }
 
     void pollenLaunch() {
