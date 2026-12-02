@@ -60,7 +60,7 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
     DcMotor backRightDrive;
     DcMotor nectarShooterSwag;
     DcMotor pollenShooterSwag;
-    DcMotor intakebob;
+    DcMotor intakeBob;
     DcMotor windowWasher;
     // This declares the IMU needed to get the current direction the robot is facing
     IMU imu;
@@ -73,7 +73,7 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
         backRightDrive = hardwareMap.get(DcMotor.class, "back_right_drive");
         nectarShooterSwag = hardwareMap.get(DcMotor.class, "nectar_shooter_swag");
         pollenShooterSwag = hardwareMap.get(DcMotor.class, "pollen_shooter_swag");
-        intakebob = hardwareMap.get(DcMotor.class, "intakebob");
+        intakeBob = hardwareMap.get(DcMotor.class, "intake_bob");
         windowWasher = hardwareMap.get(DcMotor.class, "window_washer");
 
         // We set the left motors in reverse which is needed for drive trains where the left
@@ -147,10 +147,10 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
             pollenShooterSwag.setPower(0);
         }
 
-        if (intakebob.getPower() == 0 && gamepad2.b) {
-            intakebob.setPower(-0.70);
-        } else if (intakebob.getPower() < 0 && gamepad2.b) {
-            intakebob.setPower(0);
+        if (intakeBob.getPower() == 0 && gamepad2.b) {
+            intakeBob.setPower(-0.70);
+        } else if (intakeBob.getPower() < 0 && gamepad2.b) {
+            intakeBob.setPower(0);
         }
 
         if (gamepad2.left_stick_x > 0) {
