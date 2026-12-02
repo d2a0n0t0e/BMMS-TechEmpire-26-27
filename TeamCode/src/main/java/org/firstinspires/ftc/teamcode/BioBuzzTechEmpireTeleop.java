@@ -34,12 +34,12 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 
 /*
- * This file includes a teleop (driver-controlled) file for the TechElement bot for the
+ * This file includes a teleop (driver-controlled) file for the TechEmpire bot for the
  * 2026-2027 FIRST® Tech Challenge. It leverages a mecanum system for robot mobility,
  * one motor driving an intake roller, one motor driving a feeder roller, and two independent
  * high-speed launcher motors.
  *
- * Likely the most niche concept we'll use in this example is closed-loop motor velocity control.
+ * In this mode we are using closed-loop motor velocity control for the two individual launchers.
  * This control method reads the current speed as reported by the motor's encoder and applies a varying
  * amount of power to reach, and then hold a target velocity. The FTC SDK calls this control method
  * "RUN_USING_ENCODER". This contrasts to the default "RUN_WITHOUT_ENCODER" where you control the power
@@ -48,9 +48,9 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  * we will also need to adjust the "PIDF" coefficients with some that are a better fit for our application.
  */
 
-@TeleOp(name = "BioBuzz TechElement Teleop", group = "TechElement")
+@TeleOp(name = "BioBuzz TechEmpire Teleop", group = "TechEmpire")
 //@Disabled
-public class BioBuzzTechElementTeleop extends OpMode {
+public class BioBuzzTechEmpireTeleop extends OpMode {
 
     // Declare OpMode members.
     private ElapsedTime runtime = new ElapsedTime();
