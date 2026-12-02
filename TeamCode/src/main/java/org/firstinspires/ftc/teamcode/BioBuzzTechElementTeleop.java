@@ -30,6 +30,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 
 /*
@@ -52,6 +53,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 public class BioBuzzTechElementTeleop extends OpMode {
 
     // Declare OpMode members.
+    private ElapsedTime runtime = new ElapsedTime();
     private DcMotor frontLeftDrive = null;
     private DcMotor frontRightDrive = null;
     private DcMotor backLeftDrive = null;
@@ -60,7 +62,7 @@ public class BioBuzzTechElementTeleop extends OpMode {
     private DcMotorEx pollenShooterSwag = null;
     private DcMotor intakeBob = null;
     private DcMotor windowWasher = null;
-    
+
     /*
      * These four variables are used to control the velocity of the launcher motors.
      * They are all in encoder ticks per second. The motors we use in the FIRST Tech Challenge
@@ -227,11 +229,11 @@ public class BioBuzzTechElementTeleop extends OpMode {
          */
         intakeBob.setPower(intakePower);
 
-        /*
-         * Show motor powers on the Driver Station via telemetry.
-         */
-        telemetry.addData("Motors", "back left (%.2f), back right (%.2f), front left (%.2f), front right (%.2f)", backLeftPower, backRightPower, frontLeftPower, frontRightPower);
-        telemetry.addLine();
+        // Show the elapsed game time and wheel power.
+        telemetry.addData("Status", "Run Time: " + runtime.toString());
+        telemetry.addData("Front left/Right", "%4.2f, %4.2f", frontLeftPower, frontRightPower);
+        telemetry.addData("Back  left/Right", "%4.2f, %4.2f", backLeftPower, backRightPower);
+        telemetry.update();
 
     }
 
@@ -242,13 +244,13 @@ public class BioBuzzTechElementTeleop extends OpMode {
     public void stop() {
     }
 
-    void mecanumDrive(double forward, double right, double rotate) {
-        // This calculates the power needed for each wheel based on the amount of forward,
-        // strafe right, and rotate
-        double frontLeftPower = forward + right + rotate;
-        double frontRightPower = forward - right - rotate;
-        double backRightPower = forward + right - rotate;
-        double backLeftPower = forward - right + rotate;
+    void mecanumDrive(double axial, double lateral, double yaw) {
+        // This calculates the power needed for each wheel based on the amount of axial,
+        // strafe lateral, and yaw
+        double frontLeftPower = axial + lateral + yaw;
+        double frontRightPower = axial - lateral - yaw;
+        double backRightPower = axial + lateral - yaw;
+        double backLeftPower = axial - lateral + yaw;
 
         double maxPower = 1.0;
         double maxSpeed = 1.0;  // make this slower for outreaches
